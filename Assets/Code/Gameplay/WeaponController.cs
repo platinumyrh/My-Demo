@@ -16,7 +16,8 @@ public class WeaponController : MonoBehaviour
     public GameObject muzzleFlashPrefab;
     public GameObject impactPrefab;
     public float vfxLifetime = 1.5f;
-    [Range(0f, 0.5f)] public float tracerStartRatio = 0.25f;
+    [Tooltip("拖尾从枪口沿弹道偏移的固定距离（米）。不能按射程比例算：打空时射程 50m，会偏出十几米")]
+    public float tracerStartDistance = 0.25f;
     [SerializeField] private Vector3 muzzleFlashRotationOffset = new Vector3(-90f, 0f, 0f);
 
     public event Action<ShotInfo> OnFired;
@@ -70,7 +71,7 @@ public class WeaponController : MonoBehaviour
     private void SpawnTracer(Vector3 origin, Vector3 direction, float distance)
     {
         if (tracerPrefab == null) return;
-        float startDistance = distance * tracerStartRatio;
+        float startDistance = Mathf.Clamp(tracerStartDistance, 0f, distance);
         float remain = distance - startDistance;
         if (remain < 0.05f) return;
         ProjectileVFX.Spawn(tracerPrefab, origin + direction * startDistance, direction, remain);
